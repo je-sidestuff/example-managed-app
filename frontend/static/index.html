@@ -8,25 +8,30 @@
       body { font-family: sans-serif; margin: 2rem; background: #ffffff; color: #111111; }
       /* Dark text on a light ground: the UFA robot reads the screen and
          can't read white text on a coloured button. */
-      button { font-size: 1.2rem; padding: 0.6rem 1.2rem; background: #e8f0ec; color: #111111; border: 2px solid #1f4d3a; border-radius: 6px; cursor: pointer; }
+      button { margin-right: 0.5rem; font-size: 1.2rem; padding: 0.6rem 1.2rem; background: #e8f0ec; color: #111111; border: 2px solid #1f4d3a; border-radius: 6px; cursor: pointer; }
       #greeting { margin-top: 1.5rem; font-size: 1.5rem; }
     </style>
   </head>
   <body>
     <h1>Example Managed App</h1>
     <button id="hello" type="button">Say Hello</button>
+    <button id="goodbye" type="button">Say Goodbye</button>
     <p id="greeting">No greetings yet.</p>
     <script>
       const out = document.getElementById("greeting");
-      document.getElementById("hello").addEventListener("click", async () => {
-        try {
-          const res = await fetch("/api/hello", { method: "POST" });
-          const data = await res.json();
-          out.textContent = `${data.message} (greeting ${data.count})`;
-        } catch (e) {
-          out.textContent = "The backend did not answer.";
-        }
-      });
+      function say(id, path, label) {
+        document.getElementById(id).addEventListener("click", async () => {
+          try {
+            const res = await fetch(path, { method: "POST" });
+            const data = await res.json();
+            out.textContent = `${data.message} (${label} ${data.count})`;
+          } catch (e) {
+            out.textContent = "The backend did not answer.";
+          }
+        });
+      }
+      say("hello", "/api/hello", "greeting");
+      say("goodbye", "/api/goodbye", "farewell");
     </script>
   </body>
 </html>

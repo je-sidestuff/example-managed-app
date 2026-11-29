@@ -39,6 +39,18 @@ func TestHelloCounts(t *testing.T) {
 	}
 }
 
+func TestGoodbyeCounts(t *testing.T) {
+	h := (&Server{}).Handler()
+	code, body := do(t, h, http.MethodPost, "/api/goodbye")
+	if code != 200 || body["message"] != "Goodbye from the Go backend" || body["count"] != float64(1) {
+		t.Fatalf("goodbye: %d %v", code, body)
+	}
+	_, body = do(t, h, http.MethodGet, "/api/goodbye")
+	if body["count"] != float64(1) {
+		t.Fatalf("count: %v", body)
+	}
+}
+
 func TestHelloBadMethod(t *testing.T) {
 	code, _ := do(t, (&Server{}).Handler(), http.MethodDelete, "/api/hello")
 	if code != http.StatusMethodNotAllowed {
