@@ -1,6 +1,6 @@
 .PHONY: build run test
 
-# Frontend on 3100, backend on 5100: deliberately not simple-flask-react-base's
+# Frontend on 3710, backend on 5710: deliberately not simple-flask-react-base's
 # 3000/5000, so both example apps can run on one node. Override with
 # FRONTEND_PORT / BACKEND_PORT.
 GO ?= go

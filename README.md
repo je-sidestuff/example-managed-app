@@ -1,4 +1,4 @@
-# example-managed
+# example-managed-app
 
 This repository is a deliberately simple example of an app that is
 managed through UFA (United Federation of Agents) interactions.
@@ -16,10 +16,10 @@ Its management repository is
 
 A hello-world full stack, in Go with no dependencies beyond the standard library:
 
-- `backend/`: an HTTP API on port **5100**. `POST /api/hello` gives a
+- `backend/`: an HTTP API on port **5710**. `POST /api/hello` gives a
   greeting and counts it, `GET /api/hello` reports the count,
   `GET /api/health` answers `ok`. State is in memory.
-- `frontend/`: a server on port **3100** that serves one page, "Example
+- `frontend/`: a server on port **3710** that serves one page, "Example
   Managed App", with a **Say Hello** button, and proxies `/api` to the backend.
 
 The ports differ from simple-flask-react-base's (3000/5000) so both can run on
@@ -33,4 +33,4 @@ make run     # backend in the background, frontend in the foreground
 make test    # go test ./...
 ```
 
-Then open <http://localhost:3100> and press **Say Hello**.
+Then open <http://localhost:3710> and press **Say Hello**.

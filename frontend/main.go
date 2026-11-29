@@ -28,11 +28,11 @@ func newHandler(backend *url.URL) http.Handler {
 func main() {
 	port := os.Getenv("FRONTEND_PORT")
 	if port == "" {
-		port = "3100"
+		port = "3710"
 	}
 	backendURL := os.Getenv("BACKEND_URL")
 	if backendURL == "" {
-		backendURL = "http://localhost:5100"
+		backendURL = "http://localhost:5710"
 	}
 	u, err := url.Parse(backendURL)
 	if err != nil {
