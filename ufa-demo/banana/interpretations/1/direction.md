@@ -1,0 +1,1 @@
+Narrate each audio element as its own Polly clip (default configuration). Make both visuals title cards on a deep green background; no robot capture is needed for this temporary test demo. Compose the opening card and closing card in script order with a fade. Adapted from the say-goodbye interpretation.

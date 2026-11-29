@@ -51,6 +51,16 @@ func TestGoodbyeCounts(t *testing.T) {
 	}
 }
 
+func TestFruitCounts(t *testing.T) {
+	h := (&Server{}).Handler()
+	for _, f := range []string{"apple", "pear", "banana"} {
+		code, body := do(t, h, http.MethodPost, "/api/"+f)
+		if code != 200 || body["message"] != "A "+f+" from the Go backend" || body["count"] != float64(1) {
+			t.Fatalf("%s: %d %v", f, code, body)
+		}
+	}
+}
+
 func TestHelloBadMethod(t *testing.T) {
 	code, _ := do(t, (&Server{}).Handler(), http.MethodDelete, "/api/hello")
 	if code != http.StatusMethodNotAllowed {

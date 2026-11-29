@@ -10,6 +10,9 @@ import (
 type Server struct {
 	greetings atomic.Int64
 	farewells atomic.Int64
+	// Temporary fruit counters (apple, pear, banana): they exist only to
+	// exercise demo proposals and will be removed.
+	apples, pears, bananas atomic.Int64
 }
 
 // Handler returns the backend's routes.
@@ -18,6 +21,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/health", s.health)
 	mux.HandleFunc("/api/hello", s.hello)
 	mux.HandleFunc("/api/goodbye", s.goodbye)
+	mux.HandleFunc("/api/apple", s.fruit("apple", &s.apples))
+	mux.HandleFunc("/api/pear", s.fruit("pear", &s.pears))
+	mux.HandleFunc("/api/banana", s.fruit("banana", &s.bananas))
 	return mux
 }
 
@@ -44,6 +50,21 @@ func (s *Server) hello(w http.ResponseWriter, r *http.Request) {
 		})
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+	}
+}
+
+// fruit builds a temporary handler: GET reports the count, POST adds one.
+func (s *Server) fruit(name string, c *atomic.Int64) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			writeJSON(w, http.StatusOK, map[string]any{"count": c.Load()})
+		case http.MethodPost:
+			n := c.Add(1)
+			writeJSON(w, http.StatusOK, map[string]any{"message": "A " + name + " from the Go backend", "count": n})
+		default:
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		}
 	}
 }
 
