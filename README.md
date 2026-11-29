@@ -35,6 +35,3 @@ make test    # go test ./...
 ```
 
 Then open <http://localhost:3710> and press **Say Hello** or **Say Goodbye**.
-
-Temporary: **Apple**, **Pear** and **Banana** buttons (`/api/apple`, `/api/pear`,
-`/api/banana`) exist only to test demo proposals and will be removed.

@@ -16,10 +16,6 @@
     <h1>Example Managed App</h1>
     <button id="hello" type="button">Say Hello</button>
     <button id="goodbye" type="button">Say Goodbye</button>
-    <!-- Temporary buttons, to be removed: they exist to test demo proposals. -->
-    <button id="apple" type="button">Apple</button>
-    <button id="pear" type="button">Pear</button>
-    <button id="banana" type="button">Banana</button>
     <p id="greeting">No greetings yet.</p>
     <script>
       const out = document.getElementById("greeting");
@@ -36,9 +32,6 @@
       }
       say("hello", "/api/hello", "greeting");
       say("goodbye", "/api/goodbye", "farewell");
-      say("apple", "/api/apple", "apple");
-      say("pear", "/api/pear", "pear");
-      say("banana", "/api/banana", "banana");
     </script>
   </body>
 </html>
