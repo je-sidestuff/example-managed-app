@@ -1,0 +1,7 @@
+# script element -> the instruction that generates or composes it
+a-open: a-open.dtt.yaml
+v-open: v-open.dtt.yaml
+a-page: a-page.dtt.yaml
+v-page: capture.dtt.yaml#page
+a-close: a-close.dtt.yaml
+v-close: v-close.dtt.yaml

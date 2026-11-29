@@ -1,0 +1,20 @@
+# Audio element a-open: narration, one Polly clip. Mode: assert.
+# Named by the rendition's seed, so a retry under a new seed makes a new clip.
+
+variables:
+  seed:
+    default: "1"
+    help: the rendition's seed; names the clip
+  play:
+    default: "false"
+    help: play the clip out loud on the node as it is made
+
+localrep.polly.clips:
+  select:
+    name: say-goodbye-a-open-${{var.seed}}
+  alias: clip
+  assert:
+    play: ${{var.play}}
+    text: |
+      This is example-managed-app, a small app written in Go. It has a new
+      button, Say Goodbye. Here is how it works.

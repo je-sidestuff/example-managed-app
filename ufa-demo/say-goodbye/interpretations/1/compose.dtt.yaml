@@ -1,0 +1,38 @@
+# The composition: not mapped to one element. It puts them all together in
+# script order, cues applied. Mode: assert. Run in the render stage.
+#
+# Order: v-open > v-page > v-close, each a fade. v-page is the robot's live
+# recording (capture.dtt.yaml), the rest are cards. Each audio clip plays over
+# the visual it is "with"; the visual is held, or trimmed, to the clip's length.
+#
+# The {"element": ...} clips name a rendition element; the render stage swaps
+# in the element's file.
+
+variables:
+  seed:
+    default: "1"
+    help: the rendition's seed
+
+localrep.compositions:
+  select:
+    id: say-goodbye-${{var.seed}}
+  assert:
+    composition: |
+      {
+        "name": "Say Goodbye",
+        "width": 1280,
+        "height": 720,
+        "video": [
+          {"element": "v-open", "transition": "fade"},
+          {"element": "v-page", "transition": "fade"},
+          {"element": "v-close", "transition": "fade"}
+        ],
+        "audio": [
+          {"element": "a-open", "with": "v-open"},
+          {"element": "a-page", "with": "v-page"},
+          {"element": "a-close", "with": "v-close"}
+        ]
+      }
+    rendered: true
+    renderer: auto
+    wait: 600

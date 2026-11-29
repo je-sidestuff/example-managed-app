@@ -1,0 +1,59 @@
+# Visual element v-page: a live recording of the robot operating the example
+# app's page. Mode: assert.
+#
+# Imports capture.control.yaml into the library of the node it runs on and runs
+# it once with the node's screen recorded: the robot opens the page in Chrome,
+# presses Say Hello and then Say Goodbye twice, and closes the window. The
+# recording (steps 4-6) is the one segment, "page".
+#
+# Needs local-representative on the node, connected to agent-coordinator, with
+# example-managed-app registered as a managed app (through the management
+# repository's ufa-management.yaml), the robot (ianar) built with its open-url
+# op, and google-chrome.
+
+variables:
+  node:
+    default: ""
+    help: the node to run on, as agent-coordinator names it; empty for this node
+  app:
+    default: example-managed-app
+    help: the managed app's id on that node
+  seed:
+    default: "1"
+    help: the rendition's seed; names the run and the segment
+
+localrep.control.sequences:
+  select:
+    id: dtt-sg-capture
+    node: ${{var.node}}
+  alias: sg-seq
+  assert:
+    source_file: capture.control.yaml
+    from.source_file: "*"           # this sequence is ours: replace an older version of it
+
+localrep.control.runs:
+  select:
+    sequence: dtt-sg-capture
+    key: say-goodbye-${{var.seed}}
+    node: ${{var.node}}
+  alias: sg-run
+  assert:
+    controls:
+      app: ${{var.app}}
+    wait: 900
+
+localrep.compositions:
+  select:
+    id: say-goodbye-capture-${{var.seed}}
+  assert:
+    composition: |
+      {
+        "name": "Say Goodbye: the robot works the page",
+        "width": 1280,
+        "height": 720,
+        "video": [
+          {"kind": "media", "segment": "page", "file_id": "${{sg-run.recording.file_id}}", "file_name": "${{sg-run.recording.name}}"}
+        ],
+        "audio": []
+      }
+    rendered: false

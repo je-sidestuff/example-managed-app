@@ -1,0 +1,106 @@
+# local-representative control library: the robot operating the example app's
+# page, for capture.dtt.yaml, which imports it into the library of the node it
+# targets and runs it there. Adapted from the hello-world capture in
+# example-managed-app-ufa-management.
+#
+# The robot starts if need be and wakes the screen; local-representative brings
+# the app up (ensure-managed-app) and saves its URL; the robot opens that in a
+# Chrome window of its own, zoomed, waits for "Example Managed App", presses
+# "Say Hello", then "Say Goodbye" twice; the window is closed. Steps 4-6 are
+# recorded as ONE block: the v-page visual.
+#
+# Buttons are pressed with the keyboard: the robot clicks the heading (dark
+# text, does nothing) so Chrome knows where Tab starts, tabs to Say Hello (the
+# first control) and presses enter; focus stays there, so one more tab reaches
+# Say Goodbye. The heading is clicked with pick: bottom because the browser
+# tab's title reads "Example Managed App" too.
+format: lr-control-v1
+actions:
+  - id: dtt-sg-robot
+    name: Start the robot if it isn't running
+    description: launch the robot (ianar) as the system tab does if it isn't running, and wait for it to connect
+    do:
+      - {op: ensure-app, app: robot}
+  - id: dtt-sg-wake
+    name: Unlock and wake the screen
+    description: "robot: unlock this node's screen through logind if it is locked, and wake it if it has blanked"
+    do:
+      - {op: robot.unlock-screen}
+      - {op: robot.ensure-awake}
+  - id: dtt-sg-bring-up
+    name: Bring the app up
+    description: launch the managed app (make run) unless it's running, and wait for its frontend and backend to answer; its URL saved as url
+    controls:
+      - name: app
+        label: Managed app
+        default: example-managed-app
+    do:
+      - {op: ensure-managed-app, app: "{{app}}", save_as: url}
+  - id: dtt-sg-open
+    name: Open the app
+    description: "robot: open the app's URL in a new browser window, wait for the page and zoom it in with keys"
+    controls:
+      - name: browser
+        label: Browser
+        default: "google-chrome --user-data-dir=/tmp/say-goodbye-browser --no-first-run --no-default-browser-check --start-maximized --new-window"
+      - name: zoom
+        label: Zoom keys
+        default: "ctrl+= ctrl+= ctrl+="
+        help: the keys that zoom the page in from 100% (in Chrome each ctrl+= is a step: 110%, 125%, 150%), so the video is easy to follow
+    do:
+      - {op: robot.open-url, url: "{{url}}", app: "{{browser}}"}
+      - {op: robot.wait-for-text, text: "Example Managed App", exact: "false", timeout: 30s}
+      - {op: robot.click-text, text: "Example Managed App", exact: "false", pick: bottom, timeout: 10s}
+      - {op: robot.key, keys: "ctrl+0 {{zoom}}"}
+      - {op: robot.wait, duration: 2s}
+  - id: dtt-sg-say-hello
+    name: Say hello
+    description: "robot: press Say Hello (tabbing to it from the heading) and wait for the backend's greeting to show"
+    do:
+      - {op: robot.click-text, text: "Example Managed App", exact: "false", pick: bottom, timeout: 10s}
+      - {op: robot.key, keys: "tab enter"}
+      - {op: robot.wait-for-text, text: "Hello from the Go backend", exact: "false", timeout: 30s}
+      - {op: robot.wait, duration: 2s}
+  - id: dtt-sg-say-goodbye
+    name: Say goodbye twice
+    description: "robot: tab on from Say Hello to Say Goodbye, press it, wait for the farewell, press it again so the count climbs"
+    do:
+      - {op: robot.key, keys: "tab enter"}
+      - {op: robot.wait-for-text, text: "Goodbye from the Go backend", exact: "false", timeout: 30s}
+      - {op: robot.wait, duration: 2s}
+      - {op: robot.key, keys: "enter"}
+      - {op: robot.wait, duration: 3s}
+      - {op: output, label: say-goodbye, value: "the robot opened {{url}}, pressed Say Hello and Say Goodbye twice"}
+  - id: dtt-sg-close
+    name: Close the window
+    description: "robot: put the page's zoom back to 100% and close the app's window; the app keeps running"
+    do:
+      - {op: robot.key, keys: "ctrl+0 ctrl+w"}
+      - {op: robot.wait, duration: 1s}
+sequences:
+  - id: dtt-sg-capture
+    name: "Say Goodbye: the robot works the page"
+    description: Bring example-managed-app up if need be, have the robot open it and press Say Hello then Say Goodbye twice, with this node's screen recorded while the robot works.
+    controls:
+      - name: app
+        label: Managed app
+        default: example-managed-app
+        help: the managed app's id on this node
+      - name: zoom
+        label: Zoom keys
+        default: "ctrl+= ctrl+= ctrl+="
+        help: the keys that zoom the page in from 100%
+    steps:
+      - action: dtt-sg-robot
+      - action: dtt-sg-wake
+      - action: dtt-sg-bring-up
+        with:
+          app: "{{app}}"
+      - action: dtt-sg-open
+        with:
+          zoom: "{{zoom}}"
+      - action: dtt-sg-say-hello
+      - action: dtt-sg-say-goodbye
+      - action: dtt-sg-close
+    recordings:
+      - {node: "{{this_node}}", from: 4, to: 6, label: "the robot works the example page"}

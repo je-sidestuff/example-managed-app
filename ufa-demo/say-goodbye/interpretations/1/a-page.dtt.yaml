@@ -1,0 +1,21 @@
+# Audio element a-page: narration, one Polly clip. Mode: assert.
+
+variables:
+  seed:
+    default: "1"
+    help: the rendition's seed; names the clip
+  play:
+    default: "false"
+    help: play the clip out loud on the node as it is made
+
+localrep.polly.clips:
+  select:
+    name: say-goodbye-a-page-${{var.seed}}
+  alias: clip
+  assert:
+    play: ${{var.play}}
+    text: |
+      The page already has Say Hello. Press it and the Go backend gives a
+      greeting and counts it. Now press Say Goodbye. The backend answers with a
+      goodbye and counts it as a farewell. Press it again and the farewell
+      count climbs, while the greeting count stays where it was.

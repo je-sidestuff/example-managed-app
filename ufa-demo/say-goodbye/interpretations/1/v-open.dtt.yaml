@@ -1,0 +1,24 @@
+# Visual element v-open: a title card, rendered by composer. Mode: assert.
+
+variables:
+  seed:
+    default: "1"
+    help: the rendition's seed; names the card
+
+localrep.compositions:
+  select:
+    id: say-goodbye-v-open-${{var.seed}}
+  assert:
+    composition: |
+      {
+        "name": "Say Goodbye: opening card",
+        "width": 1280,
+        "height": 720,
+        "video": [
+          {"kind": "title", "duration": 3, "text": "Say Goodbye", "color": "#ffffff", "background": "#1f4d3a"}
+        ],
+        "audio": []
+      }
+    rendered: true
+    renderer: auto
+    wait: 120
