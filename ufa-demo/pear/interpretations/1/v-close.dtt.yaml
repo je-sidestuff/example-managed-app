@@ -1,0 +1,24 @@
+# Visual element v-close: a closing card. Mode: assert.
+
+variables:
+  seed:
+    default: "1"
+    help: the rendition's seed; names the card
+
+localrep.compositions:
+  select:
+    id: pear-v-close-${{var.seed}}
+  assert:
+    composition: |
+      {
+        "name": "Pear: closing card",
+        "width": 1280,
+        "height": 720,
+        "video": [
+          {"kind": "title", "duration": 3, "text": "One pear, counted.", "color": "#ffffff", "background": "#1f4d3a"}
+        ],
+        "audio": []
+      }
+    rendered: true
+    renderer: auto
+    wait: 120

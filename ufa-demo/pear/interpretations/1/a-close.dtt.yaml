@@ -1,0 +1,19 @@
+# Audio element a-close: narration, one Polly clip. Mode: assert.
+
+variables:
+  seed:
+    default: "1"
+    help: the rendition's seed; names the clip
+  play:
+    default: "false"
+    help: play the clip out loud on the node as it is made
+
+localrep.polly.clips:
+  select:
+    name: pear-a-close-${{var.seed}}
+  alias: clip
+  assert:
+    play: ${{var.play}}
+    text: |
+      Press the Pear button and the backend counts it. That is all there is
+      to it.
