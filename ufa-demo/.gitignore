@@ -1,0 +1,5 @@
+# A rendition is generated media and a render is a release, not source.
+*/renditions/
+*/renders/
+*/.generation
+*/.generation/

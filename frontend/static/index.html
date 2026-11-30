@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Example Managed App</title>
+    <style>
+      /* The theme is a data-theme on <html>: light (the default) or dark. */
+      :root { --bg: #ffffff; --fg: #111111; --btn-bg: #e8f0ec; --btn-border: #1f4d3a; --nav-bg: #f1f1ee; }
+      :root[data-theme="dark"] { --bg: #1d1f1e; --fg: #f2f2ee; --btn-bg: #dfe9e4; --btn-border: #8fc4aa; --nav-bg: #2a2d2b; }
+      body { font-family: sans-serif; margin: 2rem; background: var(--bg); color: var(--fg); }
+      /* Dark text on a light ground, in both themes: the UFA robot reads the
+         screen and can't read white text on a coloured button. */
+      button { margin-right: 0.5rem; font-size: 1.2rem; padding: 0.6rem 1.2rem; background: var(--btn-bg); color: #111111; border: 2px solid var(--btn-border); border-radius: 6px; cursor: pointer; }
+      button[aria-current="page"] { font-weight: bold; text-decoration: underline; }
+      nav { background: var(--nav-bg); padding: 0.6rem; border-radius: 8px; margin: 1rem 0; }
+      #greeting { margin-top: 1.5rem; font-size: 1.5rem; }
+      .gallery { display: flex; flex-wrap: wrap; gap: 1rem; }
+      .gallery figure { margin: 0; }
+      .gallery img { width: 240px; border: 2px solid var(--btn-border); border-radius: 6px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <h1>Example Managed App</h1>
+    <nav id="menu" aria-label="Main menu">
+      <button id="nav-greetings" type="button" data-page="greetings" aria-current="page">Greetings</button>
+      <button id="nav-pictures" type="button" data-page="pictures">Pictures</button>
+      <button id="nav-settings" type="button" data-page="settings">Settings</button>
+    </nav>
+
+    <section id="page-greetings" data-page="greetings">
+      <button id="hello" type="button">Say Hello</button>
+      <button id="goodbye" type="button">Say Goodbye</button>
+      <p id="greeting">No greetings yet.</p>
+    </section>
+
+    <section id="page-pictures" data-page="pictures" hidden>
+      <div class="gallery">
+        <figure><img src="pictures/hills.svg" alt="A sun over green hills" /><figcaption>Hills</figcaption></figure>
+        <figure><img src="pictures/boat.svg" alt="A sailboat on the sea" /><figcaption>Boat</figcaption></figure>
+        <figure><img src="pictures/lighthouse.svg" alt="A lighthouse at dusk" /><figcaption>Lighthouse</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="page-settings" data-page="settings" hidden>
+      <p>Theme: <strong id="theme-name">light</strong></p>
+      <button id="theme-toggle" type="button">Change Theme</button>
+    </section>
+
+    <script>
+      const out = document.getElementById("greeting");
+      function say(id, path, label) {
+        document.getElementById(id).addEventListener("click", async () => {
+          try {
+            const res = await fetch(path, { method: "POST" });
+            const data = await res.json();
+            out.textContent = `${data.message} (${label} ${data.count})`;
+          } catch (e) {
+            out.textContent = "The backend did not answer.";
+          }
+        });
+      }
+      say("hello", "/api/hello", "greeting");
+      say("goodbye", "/api/goodbye", "farewell");
+
+      // Navigate menus: the menu shows one page at a time.
+      function show(page) {
+        document.querySelectorAll("section[data-page]").forEach((s) => { s.hidden = s.dataset.page !== page; });
+        document.querySelectorAll("#menu button").forEach((b) => {
+          if (b.dataset.page === page) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+      }
+      document.querySelectorAll("#menu button").forEach((b) => b.addEventListener("click", () => show(b.dataset.page)));
+
+      // Change theme: light and dark, remembered by the browser.
+      function setTheme(t) {
+        document.documentElement.dataset.theme = t;
+        document.getElementById("theme-name").textContent = t;
+        try { localStorage.setItem("theme", t); } catch (e) { /* no storage: just this visit */ }
+      }
+      let saved = "light";
+      try { saved = localStorage.getItem("theme") || "light"; } catch (e) { /* no storage */ }
+      setTheme(saved === "dark" ? "dark" : "light");
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
+    </script>
+  </body>
+</html>
